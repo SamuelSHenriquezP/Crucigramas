@@ -2,6 +2,30 @@ import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 class EditorialTheme {
+  static const Set<String> supportedFontIds = {
+    'font_playfair',
+    'font_cinzel',
+    'font_lora',
+    'font_merriweather',
+    'font_roboto_slab',
+    'font_eb_garamond',
+    'font_cormorant',
+    'font_baskerville',
+    'font_bodoni',
+    'font_courier',
+    'font_space_mono',
+    'font_alegreya',
+    'font_spectral',
+    'font_josefin_slab',
+    'font_bitter',
+    'font_zilla_slab',
+    'font_crimson_pro',
+    'font_dm_serif',
+    'font_newsreader',
+    'font_ibm_plex_mono',
+    'font_abril_fatface',
+  };
+
   // Color Palette - Crisp White Editorial Print
   static const Color background = Color(0xFFFFFFFF);    // Blanco limpio editorial
   static const Color surface = Color(0xFFFFFFFF);       // Blanco puro
@@ -205,6 +229,62 @@ class EditorialTheme {
         );
       case 'font_spectral':
         return GoogleFonts.spectral(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_josefin_slab':
+        return GoogleFonts.josefinSlab(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_bitter':
+        return GoogleFonts.bitter(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_zilla_slab':
+        return GoogleFonts.zillaSlab(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_crimson_pro':
+        return GoogleFonts.crimsonPro(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_dm_serif':
+        return GoogleFonts.dmSerifDisplay(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_newsreader':
+        return GoogleFonts.newsreader(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_ibm_plex_mono':
+        return GoogleFonts.ibmPlexMono(
+          fontSize: fontSize,
+          fontWeight: fontWeight,
+          color: textColor,
+          letterSpacing: letterSpacing,
+        );
+      case 'font_abril_fatface':
+        return GoogleFonts.abrilFatface(
           fontSize: fontSize,
           fontWeight: fontWeight,
           color: textColor,

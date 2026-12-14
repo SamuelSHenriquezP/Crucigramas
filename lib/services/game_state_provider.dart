@@ -5,6 +5,7 @@ import '../models/crossword_board.dart';
 import '../models/crossword_cell.dart';
 import '../models/word_entry.dart';
 import '../models/completed_edition.dart';
+import '../models/daily_event.dart';
 import 'dictionary_repository.dart';
 import 'crossword_generator.dart';
 import 'crossword_audio.dart';
@@ -40,6 +41,17 @@ class GameStateProvider with ChangeNotifier {
   bool _isTutorialCompleted = false;
   bool _isReviewMode = false;
   int _levelReward = 100;
+
+  // Daily Event Tracking (Retos diarios temáticos / maestros)
+  String _dailyEventDate = '';
+  int _dailyEventProgress = 0;
+  bool _dailyEventClaimed = false;
+  bool _isDailyEventLevel = false;
+  String _dailyEventLevelDate = '';
+  String _draftDailyEventDate = '';
+  String? _activeDifficultyFilter;
+  int _lastEventBonusEarned = 0;
+  bool _lastBoardAdvancedDailyEvent = false;
 
   // History Tracking (Hemeroteca)
   List<CompletedEdition> _completedHistory = [];
@@ -83,6 +95,25 @@ class GameStateProvider with ChangeNotifier {
       _lastFreeHintDate != todayDateString && !_isReviewMode;
   bool get soundEnabled => _soundEnabled;
 
+  DailyEvent get todayDailyEvent => DailyEventRepository.forDate(todayDateString);
+  int get dailyEventProgress {
+    if (_dailyEventDate != todayDateString) return 0;
+    final total = todayDailyEvent.stages.length;
+    return _dailyEventProgress.clamp(0, total);
+  }
+  bool get isDailyEventCompletedToday =>
+      _dailyEventDate == todayDateString && _dailyEventClaimed;
+  DailyEventStage? get currentDailyEventStage {
+    if (isDailyEventCompletedToday) return null;
+    final stages = todayDailyEvent.stages;
+    final idx = dailyEventProgress;
+    if (idx >= stages.length) return null;
+    return stages[idx];
+  }
+  bool get isDailyEventLevel => _isDailyEventLevel;
+  int get lastEventBonusEarned => _lastEventBonusEarned;
+  bool get lastBoardAdvancedDailyEvent => _lastBoardAdvancedDailyEvent;
+
   GameStateProvider() {
     ready = _loadStateFromPrefs();
   }
@@ -95,10 +126,12 @@ class GameStateProvider with ChangeNotifier {
     'default_theme',
     'font_playfair',
     'title_cronista',
+    'quill_redaccion_base',
   };
   String _activeThemeId = 'default_theme';
   String _activeFontId = 'font_playfair';
   String _activeTitleId = 'title_cronista';
+  String _activeQuillId = 'quill_redaccion_base';
 
   // Draft Auto-Save State
   bool _hasSavedDraft = false;
@@ -114,6 +147,7 @@ class GameStateProvider with ChangeNotifier {
   String get activeThemeId => _activeThemeId;
   String get activeFontId => _activeFontId;
   String get activeTitleId => _activeTitleId;
+  String get activeQuillId => _activeQuillId;
   bool get hasNoAds => _hasNoAds;
   bool get hasSavedDraft => _hasSavedDraft;
   String get draftTitle =>
@@ -129,11 +163,22 @@ class GameStateProvider with ChangeNotifier {
       _activeThemeId = prefs.getString('active_theme') ?? 'default_theme';
       _activeFontId = prefs.getString('active_font') ?? 'font_playfair';
       _activeTitleId = prefs.getString('active_title') ?? 'title_cronista';
+      _activeQuillId = prefs.getString('active_quill') ?? 'quill_redaccion_base';
       _lastDailyCompletedDate = prefs.getString('last_daily_date') ?? '';
       _lastFreeHintDate = prefs.getString('last_free_hint_date') ?? '';
       _soundEnabled = prefs.getBool('sound_enabled') ?? true;
       _hasNoAds = prefs.getBool('has_no_ads') ?? false;
       _isTutorialCompleted = prefs.getBool('tutorial_completed') ?? false;
+
+      _dailyEventDate = prefs.getString('daily_event_date') ?? '';
+      if (_dailyEventDate == todayDateString) {
+        _dailyEventProgress = prefs.getInt('daily_event_progress') ?? 0;
+        _dailyEventClaimed = prefs.getBool('daily_event_claimed') ?? false;
+      } else {
+        _dailyEventDate = todayDateString;
+        _dailyEventProgress = 0;
+        _dailyEventClaimed = false;
+      }
 
       // Draft state loading
       _hasSavedDraft = prefs.getBool('has_saved_draft') ?? false;
@@ -150,6 +195,7 @@ class GameStateProvider with ChangeNotifier {
           (_draftTitle.startsWith('Crucigrama del Día')
               ? legacyDailyDate ?? ''
               : '');
+      _draftDailyEventDate = prefs.getString('draft_daily_event_date') ?? '';
       _draftLevelReward =
           prefs.getInt('draft_level_reward') ??
           (_draftDailyDate.isNotEmpty
@@ -170,8 +216,19 @@ class GameStateProvider with ChangeNotifier {
 
       final unlockedList =
           prefs.getStringList('unlocked_shop') ??
-          ['default_theme', 'font_playfair', 'title_cronista'];
-      _unlockedShopItems = unlockedList.toSet();
+          [
+            'default_theme',
+            'font_playfair',
+            'title_cronista',
+            'quill_redaccion_base',
+          ];
+      _unlockedShopItems = {
+        ...unlockedList,
+        'default_theme',
+        'font_playfair',
+        'title_cronista',
+        'quill_redaccion_base',
+      };
 
       final solvedList = prefs.getStringList('solved_words') ?? [];
       _solvedWordIds = solvedList.map((e) => int.parse(e)).toSet();
@@ -193,11 +250,15 @@ class GameStateProvider with ChangeNotifier {
       await prefs.setString('active_theme', _activeThemeId);
       await prefs.setString('active_font', _activeFontId);
       await prefs.setString('active_title', _activeTitleId);
+      await prefs.setString('active_quill', _activeQuillId);
       await prefs.setString('last_daily_date', _lastDailyCompletedDate);
       await prefs.setString('last_free_hint_date', _lastFreeHintDate);
       await prefs.setBool('sound_enabled', _soundEnabled);
       await prefs.setBool('has_no_ads', _hasNoAds);
       await prefs.setBool('tutorial_completed', _isTutorialCompleted);
+      await prefs.setString('daily_event_date', _dailyEventDate);
+      await prefs.setInt('daily_event_progress', _dailyEventProgress);
+      await prefs.setBool('daily_event_claimed', _dailyEventClaimed);
 
       // Draft state saving
       await prefs.setBool('has_saved_draft', _hasSavedDraft);
@@ -206,6 +267,7 @@ class GameStateProvider with ChangeNotifier {
       await prefs.setInt('draft_elapsed', _draftElapsedSeconds);
       await prefs.setString('draft_board_json', _draftBoardJson);
       await prefs.setString('draft_daily_date', _draftDailyDate);
+      await prefs.setString('draft_daily_event_date', _draftDailyEventDate);
       await prefs.setInt('draft_level_reward', _draftLevelReward);
       await prefs.setStringList('draft_grid_state', _draftGridState);
 
@@ -232,6 +294,7 @@ class GameStateProvider with ChangeNotifier {
     _draftCategory = _currentBoard!.category;
     _draftElapsedSeconds = _elapsedSeconds;
     _draftDailyDate = _isDailyLevel ? _dailyLevelDate : '';
+    _draftDailyEventDate = _isDailyEventLevel ? _dailyEventLevelDate : '';
     _draftLevelReward = _levelReward;
     try {
       _draftBoardJson = jsonEncode(_currentBoard!.toJson());
@@ -255,6 +318,10 @@ class GameStateProvider with ChangeNotifier {
         _isReviewMode = false;
         _dailyLevelDate = _draftDailyDate;
         _isDailyLevel = _dailyLevelDate.isNotEmpty;
+        _dailyEventLevelDate = _draftDailyEventDate;
+        _isDailyEventLevel = _dailyEventLevelDate.isNotEmpty;
+        _lastEventBonusEarned = 0;
+        _lastBoardAdvancedDailyEvent = false;
         _levelReward = _draftLevelReward;
         _isTutorialLevel = _currentBoard!.category == 'Tutorial';
         _completedWordIdsInCurrentLevel.clear();
@@ -296,6 +363,7 @@ class GameStateProvider with ChangeNotifier {
 
   void clearLevelDraft() {
     _draftDailyDate = '';
+    _draftDailyEventDate = '';
     _draftLevelReward = 100;
     _hasSavedDraft = false;
     _draftTitle = '';
@@ -354,6 +422,38 @@ class GameStateProvider with ChangeNotifier {
     }
   }
 
+  void equipQuill(String quillId) {
+    if (isItemUnlocked(quillId)) {
+      _activeQuillId = quillId;
+      _saveStateToPrefs();
+      notifyListeners();
+    }
+  }
+
+  Future<void> startDailyEventStage() async {
+    await ready;
+    final today = todayDateString;
+    if (_dailyEventDate != today) {
+      _dailyEventDate = today;
+      _dailyEventProgress = 0;
+      _dailyEventClaimed = false;
+    }
+    final event = todayDailyEvent;
+    final stage = currentDailyEventStage ?? event.stages.first;
+    final stageNum = (dailyEventProgress + 1).clamp(1, event.stages.length);
+    final bool isClaimed = isDailyEventCompletedToday;
+    await startNewLevel(
+      title: isClaimed
+          ? "${stage.category} · ${event.title}"
+          : "${stage.category} · Reto $stageNum/${event.stages.length}",
+      category: stage.category,
+      targetWordsCount: stage.wordCount,
+      difficultyFilter: stage.difficulty,
+      reward: stage.stageCoins,
+      dailyEventDate: isClaimed ? null : today,
+    );
+  }
+
   Future<void> startDailyChallenge() async {
     await ready;
     _isTutorialLevel = false;
@@ -376,6 +476,10 @@ class GameStateProvider with ChangeNotifier {
     _isReviewMode = false;
     _isDailyLevel = false;
     _dailyLevelDate = '';
+    _isDailyEventLevel = false;
+    _dailyEventLevelDate = '';
+    _lastEventBonusEarned = 0;
+    _lastBoardAdvancedDailyEvent = false;
     _isTutorialLevel = true;
     _completedWordIdsInCurrentLevel.clear();
     _lastCompletedWordCelebration = null;
@@ -420,6 +524,7 @@ class GameStateProvider with ChangeNotifier {
     String? difficultyFilter,
     int reward = 100,
     String? dailyDate,
+    String? dailyEventDate,
   }) async {
     await ready;
     _isLoading = true;
@@ -433,6 +538,11 @@ class GameStateProvider with ChangeNotifier {
     _levelReward = reward;
     _dailyLevelDate = dailyDate ?? '';
     _isDailyLevel = _dailyLevelDate.isNotEmpty;
+    _dailyEventLevelDate = dailyEventDate ?? '';
+    _isDailyEventLevel = _dailyEventLevelDate.isNotEmpty;
+    _activeDifficultyFilter = difficultyFilter;
+    _lastEventBonusEarned = 0;
+    _lastBoardAdvancedDailyEvent = false;
     notifyListeners();
 
     _currentBoard = await CrosswordGenerator.generateBoard(
@@ -776,6 +886,42 @@ class GameStateProvider with ChangeNotifier {
           _dailyLevelDate.compareTo(_lastDailyCompletedDate) > 0) {
         _lastDailyCompletedDate = _dailyLevelDate;
         _streak++;
+      }
+
+      _lastEventBonusEarned = 0;
+      _lastBoardAdvancedDailyEvent = false;
+      final today = todayDateString;
+      if (_dailyEventDate != today) {
+        _dailyEventDate = today;
+        _dailyEventProgress = 0;
+        _dailyEventClaimed = false;
+      }
+      final event = todayDailyEvent;
+      final stage = currentDailyEventStage;
+      final bool matchesActiveEventStage =
+          _isDailyEventLevel && _dailyEventLevelDate == today;
+      final bool matchesManualStage =
+          !_isTutorialLevel &&
+          stage != null &&
+          _currentBoard!.category == stage.category &&
+          (stage.difficulty != 'avanzado' ||
+              _activeDifficultyFilter == 'avanzado') &&
+          _currentBoard!.placedWords.length >= stage.wordCount;
+
+      if (!_dailyEventClaimed &&
+          stage != null &&
+          (matchesActiveEventStage || matchesManualStage)) {
+        _dailyEventProgress = (_dailyEventProgress + 1).clamp(
+          0,
+          event.stages.length,
+        );
+        _lastBoardAdvancedDailyEvent = true;
+        if (_dailyEventProgress >= event.stages.length) {
+          _dailyEventClaimed = true;
+          _coins += event.rewardCoins;
+          _lastEventBonusEarned = event.rewardCoins;
+          _levelReward += event.rewardCoins;
+        }
       }
 
       // Record in Completed Editions History (Hemeroteca)

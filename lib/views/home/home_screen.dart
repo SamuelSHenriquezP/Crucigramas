@@ -26,12 +26,28 @@ class _HomeScreenState extends State<HomeScreen> {
   String _quickDifficulty = 'medio';
 
   static const List<String> _months = [
-    'ENE', 'FEB', 'MAR', 'ABR', 'MAY', 'JUN',
-    'JUL', 'AGO', 'SEP', 'OCT', 'NOV', 'DIC',
+    'ENE',
+    'FEB',
+    'MAR',
+    'ABR',
+    'MAY',
+    'JUN',
+    'JUL',
+    'AGO',
+    'SEP',
+    'OCT',
+    'NOV',
+    'DIC',
   ];
 
   static const List<String> _weekdays = [
-    'LUNES', 'MARTES', 'MIÉRCOLES', 'JUEVES', 'VIERNES', 'SÁBADO', 'DOMINGO',
+    'LUNES',
+    'MARTES',
+    'MIÉRCOLES',
+    'JUEVES',
+    'VIERNES',
+    'SÁBADO',
+    'DOMINGO',
   ];
 
   static const List<Map<String, String>> _featuredThemes = [
@@ -139,9 +155,21 @@ class _HomeScreenState extends State<HomeScreen> {
                 height: 56,
                 child: Row(
                   children: [
-                    _buildNavItem(index: 0, icon: Icons.grid_on_sharp, label: 'Hoy'),
-                    _buildNavItem(index: 1, icon: Icons.explore_outlined, label: 'Explorar'),
-                    _buildNavItem(index: 2, icon: Icons.collections_bookmark_outlined, label: 'Archivo'),
+                    _buildNavItem(
+                      index: 0,
+                      icon: Icons.grid_on_sharp,
+                      label: 'Hoy',
+                    ),
+                    _buildNavItem(
+                      index: 1,
+                      icon: Icons.explore_outlined,
+                      label: 'Explorar',
+                    ),
+                    _buildNavItem(
+                      index: 2,
+                      icon: Icons.collections_bookmark_outlined,
+                      label: 'Archivo',
+                    ),
                   ],
                 ),
               ),
@@ -176,7 +204,9 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Icon(
                 icon,
                 size: 20,
-                color: isSelected ? EditorialTheme.inkDark : EditorialTheme.textSecondary,
+                color: isSelected
+                    ? EditorialTheme.inkDark
+                    : EditorialTheme.textSecondary,
               ),
             ),
             const SizedBox(height: 3),
@@ -188,7 +218,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 10.5,
                 fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
-                color: isSelected ? EditorialTheme.inkDark : EditorialTheme.textSecondary,
+                color: isSelected
+                    ? EditorialTheme.inkDark
+                    : EditorialTheme.textSecondary,
               ),
             ),
           ],
@@ -247,13 +279,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final gameState = Provider.of<GameStateProvider>(context);
     final repo = DictionaryRepository();
     final now = DateTime.now();
-    final dateHeader = "${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}";
+    final dateHeader =
+        "${_weekdays[now.weekday - 1]} ${now.day} ${_months[now.month - 1]}";
     final featuredTheme = _featuredThemes[now.day % _featuredThemes.length];
     final featuredName = featuredTheme['name']!;
-    final featuredImage = featuredTheme['image']!;
 
     final bool hasDraft = gameState.hasSavedDraft;
-    final bool draftIsNonDaily = hasDraft && !gameState.draftTitle.startsWith('Crucigrama del Día');
+    final bool draftIsNonDaily =
+        hasDraft && !gameState.draftTitle.startsWith('Crucigrama del Día');
 
     final String heroEyebrow;
     final String heroTitle;
@@ -273,7 +306,8 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
       };
-    } else if (!gameState.isTutorialCompleted && gameState.completedLevelsCount == 0) {
+    } else if (!gameState.isTutorialCompleted &&
+        gameState.completedLevelsCount == 0) {
       heroEyebrow = "INICIO  ·  +150 MONEDAS";
       heroTitle = "Tu Primer Crucigrama";
       heroCta = "Empezar";
@@ -302,7 +336,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     final int solvedCount = gameState.solvedWordIds.length;
     final int totalWords = repo.allWords.length;
-    final double lexRatio = totalWords == 0 ? 0.0 : (solvedCount / totalWords).clamp(0.0, 1.0);
+    final double lexRatio = totalWords == 0
+        ? 0.0
+        : (solvedCount / totalWords).clamp(0.0, 1.0);
 
     return SafeArea(
       bottom: false,
@@ -312,385 +348,433 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. Clean 1-line Masthead
             Row(
               children: [
                 Expanded(
-                  child: Text(
-                    "EL CRUCIGRAMISTA",
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.libreBaskerville(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.1,
-                      color: EditorialTheme.inkDark,
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      'EL CRUCIGRAMISTA',
+                      key: const ValueKey('home-masthead'),
+                      style: GoogleFonts.libreBaskerville(
+                        fontSize: 21,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.6,
+                        color: EditorialTheme.inkDark,
+                      ),
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
-                _buildCoinWalletBadge(gameState.coins),
                 IconButton(
-                  visualDensity: VisualDensity.compact,
-                  padding: const EdgeInsets.only(left: 6),
-                  constraints: const BoxConstraints(),
-                  icon: const Icon(
-                    Icons.help_outline,
-                    size: 19,
-                    color: EditorialTheme.textSecondary,
-                  ),
-                  tooltip: "Manual y práctica",
+                  tooltip: 'Manual y práctica',
+                  icon: const Icon(Icons.help_outline, size: 20),
                   onPressed: () => NewspaperTutorialDialog.show(context),
                 ),
               ],
-            ).animate().fadeIn(duration: 220.ms),
-            const SizedBox(height: 10),
-            Container(height: 0.8, color: EditorialTheme.borderLine),
-
-            // 2. Date & Streak
+            ),
+            const Divider(height: 20, thickness: 0.8),
             Padding(
-              padding: const EdgeInsets.only(top: 16, bottom: 10),
+              padding: const EdgeInsets.only(bottom: 14),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    dateHeader,
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.3,
-                      color: EditorialTheme.textSecondary,
-                    ),
-                  ),
-                  Text(
-                    "RACHA ${gameState.streak}D",
-                    style: GoogleFonts.plusJakartaSans(
-                      fontSize: 10,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 1.3,
-                      color: EditorialTheme.accent,
-                    ),
-                  ),
-                ],
-              ),
-            ).animate().fadeIn(delay: 40.ms, duration: 240.ms),
-
-            // 3. Hero Card with Playful Animated Crossword Motif
-            _TactilePress(
-              onTap: heroAction,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF7F7F7),
-                  border: Border.all(color: EditorialTheme.borderLine, width: 0.9),
-                ),
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  Expanded(
+                    child: Wrap(
+                      spacing: 10,
+                      runSpacing: 4,
                       children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                heroEyebrow,
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 9.5,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 1.4,
-                                  color: EditorialTheme.accent,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              Text(
-                                heroTitle,
-                                style: EditorialTheme.getEditorialFont(
-                                  fontId: gameState.activeFontId,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.w700,
-                                  color: EditorialTheme.inkDark,
-                                ),
-                              ),
-                            ],
+                        Text(
+                          dateHeader,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w600,
+                            color: EditorialTheme.textSecondary,
                           ),
                         ),
-                        const SizedBox(width: 12),
-                        const _AnimatedHeroCrosswordMotif(),
+                        Text(
+                          'Racha ${gameState.streak} d',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 10,
+                            color: EditorialTheme.accent,
+                          ),
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 22),
-                    Container(
-                      color: EditorialTheme.inkDark,
-                      padding: const EdgeInsets.symmetric(vertical: 14),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            heroCta.toUpperCase(),
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 1.3,
-                              color: Colors.white,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.arrow_forward_sharp,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                        ],
+                  ),
+                  const SizedBox(width: 8),
+                  _buildCoinWalletBadge(gameState.coins),
+                ],
+              ),
+            ),
+            // 3. Hero Card with Playful Animated Crossword Motif
+            _TactilePress(
+                  onTap: heroAction,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F7F7),
+                      border: Border.all(
+                        color: EditorialTheme.borderLine,
+                        width: 0.9,
                       ),
                     ),
-                  ],
-                ),
-              ),
-            ).animate().fadeIn(delay: 70.ms, duration: 280.ms).slideY(
-                  begin: 0.04,
-                  end: 0,
-                  curve: Curves.easeOutCubic,
-                ),
-
-            const SizedBox(height: 14),
-
-            // 4. Asymmetric 2-Column Editorial Bento
-            IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(
-                    flex: 5,
-                    child: _TactilePress(
-                      onTap: () => setState(() => _currentTab = 1),
-                      child: Container(
-                        color: const Color(0xFFF3F3F3),
-                        padding: const EdgeInsets.all(16),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  "EXPLORAR",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 9,
-                                    fontWeight: FontWeight.w800,
-                                    letterSpacing: 1.3,
-                                    color: EditorialTheme.primary,
-                                  ),
-                                ),
-                                const Icon(
-                                  Icons.tune_sharp,
-                                  size: 16,
-                                  color: EditorialTheme.primary,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 28),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Partida rápida",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 15.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: EditorialTheme.inkDark,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  "Elige tamaño, dificultad y colección",
-                                  style: GoogleFonts.plusJakartaSans(
-                                    fontSize: 11.5,
-                                    height: 1.35,
-                                    color: EditorialTheme.textSecondary,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                const Icon(
-                                  Icons.arrow_forward_sharp,
-                                  size: 14,
-                                  color: EditorialTheme.inkDark,
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ).animate().fadeIn(delay: 120.ms, duration: 280.ms).slideY(
-                          begin: 0.05,
-                          end: 0,
-                          curve: Curves.easeOutCubic,
-                        ),
-                  ),
-                  const SizedBox(width: 12),
-
-                  Expanded(
-                    flex: 6,
+                    padding: const EdgeInsets.all(22),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Expanded(
-                          child: _TactilePress(
-                            onTap: () {
-                              if (draftIsNonDaily) {
-                                gameState.startDailyChallenge();
-                              } else {
-                                gameState.startNewLevel(
-                                  title: featuredName,
-                                  category: featuredName,
-                                );
-                              }
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (ctx) => const CrosswordGameScreen(),
-                                ),
-                              );
-                            },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                border: Border.all(
-                                  color: EditorialTheme.borderLine,
-                                  width: 0.9,
-                                ),
-                              ),
-                              padding: const EdgeInsets.all(14),
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                                 children: [
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    children: [
-                                      Text(
-                                        draftIsNonDaily ? "EDICIÓN DIARIA" : "DESTACADA",
-                                        style: GoogleFonts.plusJakartaSans(
-                                          fontSize: 8.5,
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: 1.2,
-                                          color: EditorialTheme.accent,
-                                        ),
-                                      ),
-                                      if (!draftIsNonDaily)
-                                        SizedBox(
-                                          width: 24,
-                                          height: 24,
-                                          child: Image.asset(
-                                            'assets/images/$featuredImage',
-                                            fit: BoxFit.contain,
-                                            errorBuilder: (_, _, _) => const Icon(
-                                              Icons.auto_awesome_outlined,
-                                              size: 16,
-                                              color: EditorialTheme.inkDark,
-                                            ),
-                                          ),
-                                        ),
-                                    ],
+                                  Text(
+                                    heroEyebrow,
+                                    style: GoogleFonts.plusJakartaSans(
+                                      fontSize: 9.5,
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.4,
+                                      color: EditorialTheme.accent,
+                                    ),
                                   ),
                                   const SizedBox(height: 8),
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          draftIsNonDaily ? "Crucigrama del Día" : featuredName,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: GoogleFonts.plusJakartaSans(
-                                            fontSize: 14.5,
-                                            fontWeight: FontWeight.w700,
-                                            color: EditorialTheme.inkDark,
-                                          ),
-                                        ),
-                                      ),
-                                      const Icon(
-                                        Icons.arrow_forward_sharp,
-                                        size: 13,
-                                        color: EditorialTheme.textSecondary,
-                                      ),
-                                    ],
+                                  Text(
+                                    heroTitle,
+                                    style: EditorialTheme.getEditorialFont(
+                                      fontId: gameState.activeFontId,
+                                      fontSize: 28,
+                                      fontWeight: FontWeight.w700,
+                                      color: EditorialTheme.inkDark,
+                                    ),
                                   ),
                                 ],
                               ),
                             ),
-                          ),
+                            const SizedBox(width: 12),
+                            const _AnimatedHeroCrosswordMotif(),
+                          ],
                         ),
-                        const SizedBox(height: 12),
-
-                        _TactilePress(
-                          onTap: () => setState(() {
-                            _currentTab = 2;
-                            _archiveSegment = 0;
-                          }),
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              border: Border.all(
-                                color: EditorialTheme.borderLine,
-                                width: 0.9,
+                        const SizedBox(height: 22),
+                        Container(
+                          color: EditorialTheme.inkDark,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                heroCta.toUpperCase(),
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 11.5,
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.3,
+                                  color: Colors.white,
+                                ),
                               ),
-                            ),
-                            padding: const EdgeInsets.all(14),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                  children: [
-                                    Text(
-                                      "DICCIONARIO",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 8.5,
-                                        fontWeight: FontWeight.w800,
-                                        letterSpacing: 1.2,
-                                        color: EditorialTheme.textSecondary,
-                                      ),
-                                    ),
-                                    Text(
-                                      "$solvedCount / $totalWords",
-                                      style: GoogleFonts.plusJakartaSans(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w800,
-                                        fontFeatures: const [FontFeature.tabularFigures()],
-                                        color: EditorialTheme.inkDark,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 8),
-                                TweenAnimationBuilder<double>(
-                                  tween: Tween(begin: 0.0, end: lexRatio),
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.easeOutCubic,
-                                  builder: (_, value, _) => LinearProgressIndicator(
-                                    value: value,
-                                    minHeight: 3,
-                                    backgroundColor: const Color(0xFFEDEDED),
-                                    color: EditorialTheme.primary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                              const SizedBox(width: 8),
+                              const Icon(
+                                Icons.arrow_forward_sharp,
+                                size: 15,
+                                color: Colors.white,
+                              ),
+                            ],
                           ),
                         ),
                       ],
-                    ).animate().fadeIn(delay: 160.ms, duration: 280.ms).slideY(
-                          begin: 0.05,
-                          end: 0,
-                          curve: Curves.easeOutCubic,
+                    ),
+                  ),
+                )
+                .animate()
+                .fadeIn(delay: 70.ms, duration: 280.ms)
+                .slideY(begin: 0.04, end: 0, curve: Curves.easeOutCubic),
+
+            const SizedBox(height: 14),
+
+            _buildHomeLink(
+              key: const ValueKey('quick-game-card'),
+              label: 'EXPLORAR',
+              title: 'Partida rápida',
+              subtitle: 'Elige tamaño, dificultad y colección',
+              icon: Icons.tune_rounded,
+              onTap: () => setState(() => _currentTab = 1),
+            ),
+            const SizedBox(height: 10),
+            _buildHomeLink(
+              key: const ValueKey('featured-game-card'),
+              label: draftIsNonDaily ? 'EDICIÓN DIARIA' : 'DESTACADA',
+              title: draftIsNonDaily ? 'Crucigrama del Día' : featuredName,
+              icon: Icons.grid_on_outlined,
+              onTap: () {
+                if (draftIsNonDaily) {
+                  gameState.startDailyChallenge();
+                } else {
+                  gameState.startNewLevel(
+                    title: featuredName,
+                    category: featuredName,
+                  );
+                }
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const CrosswordGameScreen(),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: 10),
+            _TactilePress(
+              onTap: () => setState(() {
+                _currentTab = 2;
+                _archiveSegment = 0;
+              }),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 2,
+                  vertical: 12,
+                ),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Diccionario',
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                         ),
+                        Text(
+                          '$solvedCount / $totalWords',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 12,
+                            color: EditorialTheme.textSecondary,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        const Icon(Icons.arrow_forward_rounded, size: 16),
+                      ],
+                    ),
+                    const SizedBox(height: 9),
+                    LinearProgressIndicator(
+                      value: lexRatio,
+                      minHeight: 2,
+                      backgroundColor: const Color(0xFFEDEDED),
+                      color: EditorialTheme.accent,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            _buildDailyEventCard(context, gameState),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHomeLink({
+    Key? key,
+    required String label,
+    required String title,
+    String? subtitle,
+    required IconData icon,
+    required VoidCallback onTap,
+  }) => _TactilePress(
+    onTap: onTap,
+    child: Container(
+      key: key,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFAFAF8),
+        border: Border.all(color: EditorialTheme.borderLine, width: 0.8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(icon, size: 21, color: EditorialTheme.primary),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 9,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1,
+                    color: EditorialTheme.accent,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  title,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: EditorialTheme.inkDark,
+                  ),
+                ),
+                if (subtitle != null) ...[
+                  const SizedBox(height: 5),
+                  Text(
+                    subtitle,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      height: 1.4,
+                      color: EditorialTheme.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(width: 14),
+          const Icon(
+            Icons.arrow_forward_rounded,
+            size: 18,
+            color: EditorialTheme.textSecondary,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  Widget _buildDailyEventCard(
+    BuildContext context,
+    GameStateProvider gameState,
+  ) {
+    final event = gameState.todayDailyEvent;
+    final progress = gameState.dailyEventProgress;
+    final total = event.stages.length;
+    final completed = gameState.isDailyEventCompletedToday;
+    final nextStage = gameState.currentDailyEventStage;
+    return Semantics(
+      button: !completed,
+      label:
+          'Reto del día. ${event.title}. $progress de $total completados. ${event.rewardCoins} monedas de recompensa.',
+      child: _TactilePress(
+        onTap: completed
+            ? () {}
+            : () async {
+                await gameState.startDailyEventStage();
+                if (context.mounted) {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const CrosswordGameScreen(),
+                    ),
+                  );
+                }
+              },
+        child: Container(
+          key: const ValueKey('daily-challenge-card'),
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: const BoxDecoration(
+            border: Border(
+              top: BorderSide(color: EditorialTheme.borderLine),
+              bottom: BorderSide(color: EditorialTheme.borderLine),
+            ),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'RETO DEL DÍA',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 9,
+                        letterSpacing: 1.2,
+                        fontWeight: FontWeight.w700,
+                        color: EditorialTheme.accent,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    completed ? 'Completado' : '+${event.rewardCoins} monedas',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 10,
+                      color: completed
+                          ? EditorialTheme.success
+                          : EditorialTheme.textSecondary,
+                    ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 9),
+              Text(
+                event.title,
+                style: EditorialTheme.getEditorialFont(
+                  fontId: gameState.activeFontId,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  ...List.generate(
+                    total,
+                    (i) => Padding(
+                      padding: const EdgeInsets.only(right: 4),
+                      child: Container(
+                        width: 17,
+                        height: 3,
+                        color: i < progress || completed
+                            ? EditorialTheme.success
+                            : i == progress
+                            ? EditorialTheme.inkDark
+                            : EditorialTheme.borderLine,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(
+                    child: Text(
+                      completed
+                          ? '$total de $total resueltos'
+                          : '$progress de $total resueltos',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 10,
+                        color: EditorialTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      completed
+                          ? 'Recompensa recibida'
+                          : 'Siguiente: ${nextStage?.category ?? event.stages.first.category}',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: completed
+                            ? EditorialTheme.success
+                            : EditorialTheme.primary,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Icon(
+                    completed
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    size: 18,
+                    color: EditorialTheme.primary,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -702,7 +786,10 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildExploreTab(BuildContext context) {
     final gameState = Provider.of<GameStateProvider>(context);
     final repo = DictionaryRepository();
-    final allCategories = repo.getCategories().where((c) => c != 'Todos').toList();
+    final allCategories = repo
+        .getCategories()
+        .where((c) => c != 'Todos')
+        .toList();
 
     final int reward = _quickDifficulty == 'facil'
         ? 50
@@ -750,14 +837,29 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 10),
 
                   Row(
-                    children: [
-                      _buildSizeVisualCard(label: "Corto", count: 6, gridCells: 2),
-                      const SizedBox(width: 10),
-                      _buildSizeVisualCard(label: "Normal", count: 9, gridCells: 3),
-                      const SizedBox(width: 10),
-                      _buildSizeVisualCard(label: "Extenso", count: 12, gridCells: 4),
-                    ],
-                  ).animate().fadeIn(duration: 240.ms).slideY(begin: 0.04, end: 0),
+                        children: [
+                          _buildSizeVisualCard(
+                            label: "Corto",
+                            count: 6,
+                            gridCells: 2,
+                          ),
+                          const SizedBox(width: 10),
+                          _buildSizeVisualCard(
+                            label: "Normal",
+                            count: 9,
+                            gridCells: 3,
+                          ),
+                          const SizedBox(width: 10),
+                          _buildSizeVisualCard(
+                            label: "Extenso",
+                            count: 12,
+                            gridCells: 4,
+                          ),
+                        ],
+                      )
+                      .animate()
+                      .fadeIn(duration: 240.ms)
+                      .slideY(begin: 0.04, end: 0),
 
                   const SizedBox(height: 10),
 
@@ -799,7 +901,9 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                       Navigator.push(
                         context,
-                        MaterialPageRoute(builder: (ctx) => const CrosswordGameScreen()),
+                        MaterialPageRoute(
+                          builder: (ctx) => const CrosswordGameScreen(),
+                        ),
                       );
                     },
                     child: Container(
@@ -855,7 +959,10 @@ class _HomeScreenState extends State<HomeScreen> {
                         final image = theme['image']!;
                         return _TactilePress(
                           onTap: () {
-                            gameState.startNewLevel(title: name, category: name);
+                            gameState.startNewLevel(
+                              title: name,
+                              category: name,
+                            );
                             Navigator.push(
                               context,
                               MaterialPageRoute(
@@ -897,7 +1004,10 @@ class _HomeScreenState extends State<HomeScreen> {
                               ],
                             ),
                           ),
-                        ).animate().fadeIn(delay: (i * 35).ms, duration: 220.ms);
+                        ).animate().fadeIn(
+                          delay: (i * 35).ms,
+                          duration: 220.ms,
+                        );
                       },
                     ),
                   ),
@@ -929,10 +1039,16 @@ class _HomeScreenState extends State<HomeScreen> {
                           );
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 13,
+                            vertical: 9,
+                          ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            border: Border.all(color: EditorialTheme.borderLine, width: 0.9),
+                            border: Border.all(
+                              color: EditorialTheme.borderLine,
+                              width: 0.9,
+                            ),
                           ),
                           child: Text(
                             cat,
@@ -957,15 +1073,23 @@ class _HomeScreenState extends State<HomeScreen> {
                       if (context.mounted) {
                         Navigator.push(
                           context,
-                          MaterialPageRoute(builder: (ctx) => const CrosswordGameScreen()),
+                          MaterialPageRoute(
+                            builder: (ctx) => const CrosswordGameScreen(),
+                          ),
                         );
                       }
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 13,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFF7F7F7),
-                        border: Border.all(color: EditorialTheme.borderLine, width: 0.9),
+                        border: Border.all(
+                          color: EditorialTheme.borderLine,
+                          width: 0.9,
+                        ),
                       ),
                       child: Row(
                         children: [
@@ -1036,10 +1160,7 @@ class _HomeScreenState extends State<HomeScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
-                _buildArchiveSegmentButton(
-                  index: 0,
-                  label: "Diccionario",
-                ),
+                _buildArchiveSegmentButton(index: 0, label: "Diccionario"),
                 _buildArchiveSegmentButton(
                   index: 1,
                   label: "Hemeroteca (${gameState.completedHistory.length})",
@@ -1054,8 +1175,14 @@ class _HomeScreenState extends State<HomeScreen> {
               duration: const Duration(milliseconds: 220),
               switchInCurve: Curves.easeOutCubic,
               child: _archiveSegment == 0
-                  ? const DictionaryScreen(key: ValueKey('arch_dict'), embedded: true)
-                  : const HistoryScreen(key: ValueKey('arch_hist'), embedded: true),
+                  ? const DictionaryScreen(
+                      key: ValueKey('arch_dict'),
+                      embedded: true,
+                    )
+                  : const HistoryScreen(
+                      key: ValueKey('arch_hist'),
+                      embedded: true,
+                    ),
             ),
           ),
         ],
@@ -1093,7 +1220,9 @@ class _HomeScreenState extends State<HomeScreen> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 12.5,
                 fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                color: selected ? EditorialTheme.inkDark : EditorialTheme.textSecondary,
+                color: selected
+                    ? EditorialTheme.inkDark
+                    : EditorialTheme.textSecondary,
               ),
             ),
           ),
@@ -1202,10 +1331,7 @@ class _TactilePress extends StatefulWidget {
   final Widget child;
   final VoidCallback onTap;
 
-  const _TactilePress({
-    required this.child,
-    required this.onTap,
-  });
+  const _TactilePress({required this.child, required this.onTap});
 
   @override
   State<_TactilePress> createState() => _TactilePressState();
@@ -1240,11 +1366,31 @@ class _AnimatedHeroCrosswordMotif extends StatelessWidget {
 
   // CASA (down col 1), PASO (across row 1), OLAS (down col 3), AZAR (across row 3)
   static const List<String?> _cells = [
-    null, 'C', null, null, null,
-    'P', 'A', 'S', 'O', null,
-    null, 'S', null, 'L', null,
-    null, 'A', 'Z', 'A', 'R',
-    null, null, null, 'S', null,
+    null,
+    'C',
+    null,
+    null,
+    null,
+    'P',
+    'A',
+    'S',
+    'O',
+    null,
+    null,
+    'S',
+    null,
+    'L',
+    null,
+    null,
+    'A',
+    'Z',
+    'A',
+    'R',
+    null,
+    null,
+    null,
+    'S',
+    null,
   ];
 
   @override
@@ -1267,24 +1413,27 @@ class _AnimatedHeroCrosswordMotif extends StatelessWidget {
           final int col = i % 5;
           final bool highlight = (row == 1);
           return Container(
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: highlight ? EditorialTheme.cellFocused : Colors.white,
-              border: Border.all(color: EditorialTheme.inkDark, width: 0.85),
-            ),
-            child: Text(
-              char,
-              style: GoogleFonts.plusJakartaSans(
-                fontSize: 7.5,
-                fontWeight: FontWeight.w800,
-                color: EditorialTheme.inkDark,
-                height: 1.0,
-              ),
-            ),
-          ).animate().fadeIn(
-                delay: ((row + col) * 45).ms,
-                duration: 240.ms,
-              ).scale(
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: highlight ? EditorialTheme.cellFocused : Colors.white,
+                  border: Border.all(
+                    color: EditorialTheme.inkDark,
+                    width: 0.85,
+                  ),
+                ),
+                child: Text(
+                  char,
+                  style: GoogleFonts.plusJakartaSans(
+                    fontSize: 7.5,
+                    fontWeight: FontWeight.w800,
+                    color: EditorialTheme.inkDark,
+                    height: 1.0,
+                  ),
+                ),
+              )
+              .animate()
+              .fadeIn(delay: ((row + col) * 45).ms, duration: 240.ms)
+              .scale(
                 delay: ((row + col) * 45).ms,
                 begin: const Offset(0.7, 0.7),
                 end: const Offset(1.0, 1.0),
@@ -1302,10 +1451,7 @@ class _MiniProportionGrid extends StatelessWidget {
   final int cells;
   final Color activeColor;
 
-  const _MiniProportionGrid({
-    required this.cells,
-    required this.activeColor,
-  });
+  const _MiniProportionGrid({required this.cells, required this.activeColor});
 
   @override
   Widget build(BuildContext context) {

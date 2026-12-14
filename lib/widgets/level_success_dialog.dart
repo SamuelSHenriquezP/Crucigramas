@@ -41,7 +41,12 @@ class _LevelSuccessDialogState extends State<LevelSuccessDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final activeFontId = Provider.of<GameStateProvider>(context).activeFontId;
+    final gameState = Provider.of<GameStateProvider>(context);
+    final activeFontId = gameState.activeFontId;
+    final nextStage = gameState.currentDailyEventStage;
+    final bool hasEventBonus = gameState.lastEventBonusEarned > 0;
+    final bool advancedEvent =
+        gameState.lastBoardAdvancedDailyEvent && !hasEventBonus && nextStage != null;
 
     return Stack(
       alignment: Alignment.center,
@@ -170,6 +175,43 @@ class _LevelSuccessDialogState extends State<LevelSuccessDialog> {
                   ),
                 ),
 
+                if (hasEventBonus || advancedEvent) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F7F7),
+                      border: Border.all(
+                        color: hasEventBonus ? EditorialTheme.success : EditorialTheme.accent,
+                        width: 0.9,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          hasEventBonus ? Icons.verified_outlined : Icons.bolt_sharp,
+                          size: 16,
+                          color: hasEventBonus ? EditorialTheme.success : EditorialTheme.accent,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            hasEventBonus
+                                ? "EVENTO COMPLETADO · +${gameState.lastEventBonusEarned} monedas extra incluidas"
+                                : "EVENTO DEL DÍA (${gameState.dailyEventProgress}/${gameState.todayDailyEvent.stages.length}) · Siguiente: ${nextStage!.category}",
+                            style: GoogleFonts.plusJakartaSans(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w700,
+                              color: EditorialTheme.inkDark,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+
                 if (widget.newlyDiscoveredWords.isNotEmpty) ...[
                   const SizedBox(height: 16),
                   Align(
@@ -274,7 +316,11 @@ class _LevelSuccessDialogState extends State<LevelSuccessDialog> {
                           ),
                         ),
                         child: Text(
-                          "SIGUIENTE EDICIÓN",
+                          hasEventBonus
+                              ? "VOLVER AL INICIO"
+                              : (advancedEvent
+                                  ? "SIGUIENTE ETAPA"
+                                  : "SIGUIENTE EDICIÓN"),
                           style: GoogleFonts.inter(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w800,

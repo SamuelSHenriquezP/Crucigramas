@@ -90,8 +90,12 @@ class _CrosswordGameScreenState extends State<CrosswordGameScreen> {
             onNextLevel: () {
               setState(() => _dialogShown = false);
               AdManager.onLevelCompleted(context);
-              if (gameState.isTutorialLevel) {
+              if (gameState.isTutorialLevel ||
+                  gameState.lastEventBonusEarned > 0) {
                 Navigator.pop(context);
+              } else if (gameState.lastBoardAdvancedDailyEvent &&
+                  gameState.currentDailyEventStage != null) {
+                gameState.startDailyEventStage();
               } else {
                 gameState.startNewLevel(
                   title: "Siguiente Edición",
